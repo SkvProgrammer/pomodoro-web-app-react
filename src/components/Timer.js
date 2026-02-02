@@ -3,8 +3,6 @@ import { Button, Typography, Container, Modal, Box, TextField } from '@mui/mater
 import '../styles/Timer.css'; // Import custom styles for further styling if required
 import { PlayArrow, PauseCircleFilled, Refresh, Alarm, Settings } from '@mui/icons-material'; // New icons
 
-
-
 const Timer = () => {
   const [time, setTime] = useState(25 * 60); // Default Pomodoro time
   const [isRunning, setIsRunning] = useState(false);
@@ -15,6 +13,7 @@ const Timer = () => {
   const [customTime, setCustomTime] = useState({ pomodoro: "25", shortBreak: "5", longBreak: "15" }); // Store custom times as strings
   const [showCustomTimerInputs, setShowCustomTimerInputs] = useState(false); // Manage visibility of custom timer inputs
   const audioRef = useRef(null); // Reference for the alert audio
+  const [sessionStartTime, setSessionStartTime] = useState(null);
 
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
@@ -22,9 +21,39 @@ const Timer = () => {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Log session to localStorage
+  const logSession = (type, duration) => {
+    const sessions = JSON.parse(localStorage.getItem("sessions")) || [];
+    sessions.push({
+      type,
+      duration: Math.round(duration / 60), // Convert to minutes
+      pomodoros: type === 'pomodoro' ? 1 : 0,
+      completedAt: new Date().toISOString(),
+    });
+    localStorage.setItem("sessions", JSON.stringify(sessions));
+
+    // Send desktop notification
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(`${type === 'pomodoro' ? '🍅 Pomodoro' : '☕ Break'} Complete!`, {
+        body: `Great work! You've completed a ${type} session.`,
+        icon: type === 'pomodoro' ? '🍅' : '☕',
+      });
+    }
+  };
+
+  // Request notification permission
+  useEffect(() => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }, []);
+
   useEffect(() => {
     let timer;
     if (isRunning) {
+      if (!sessionStartTime) {
+        setSessionStartTime(new Date());
+      }
       timer = setInterval(() => {
         setTime((prev) => {
           const newTime = prev - 1;
@@ -33,6 +62,11 @@ const Timer = () => {
             setIsRunning(false);
             setModalMessage(timerType === 'pomodoro' ? 'Timer Ended !' : timerType === 'short-break' ? 'Timer Finished!' : 'Timer Finished!');
             setShowModal(true);
+            
+            // Log the session
+            const duration = elapsedTime + 1;
+            logSession(timerType, duration);
+            
             if (audioRef.current) {
               audioRef.current.volume = 0.3;
               audioRef.current.play();
@@ -46,15 +80,19 @@ const Timer = () => {
       clearInterval(timer);
     }
     return () => clearInterval(timer);
-  }, [isRunning, timerType]);  // Added `timerType` to the dependency array
+  }, [isRunning, timerType, elapsedTime, sessionStartTime]);
 
   const handleReset = () => {
     setTime(parseInt(customTime.pomodoro, 10) * 60);
     setElapsedTime(0);
     setIsRunning(false);
+    setSessionStartTime(null);
   };
 
-  const handleCloseModal = () => setShowModal(false);
+  const handleCloseModal = () => {
+    setShowModal(false);
+    setSessionStartTime(null);
+  };
 
   const startPomodoro = () => {
     setTime(parseInt(customTime.pomodoro, 10) * 60);
