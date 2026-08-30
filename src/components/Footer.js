@@ -155,7 +155,7 @@ utterance.voice = indianFemaleVoice;
       clearInterval(intervalId);
       stopSpeaking();
     };
-  });
+  }, [showRandomQuote,isSpeaking]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
