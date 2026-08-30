@@ -189,7 +189,7 @@ button.secondary-btn:hover {
 }
 
 /* Dark and Light Mode Variables */
-body.light-mode {
+:root {
   --bg-main: #f8f9fa;
   --text-primary: #212529;
   --text-secondary: #6c757d;

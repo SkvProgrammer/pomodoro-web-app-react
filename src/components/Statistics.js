@@ -24,13 +24,14 @@ const Statistics = () => {
     setTasks(tasksData);
     setSessions(sessionsData);
 
-    // Calculate statistics
-    const completedPomodoros = tasksData.reduce((sum, task) => sum + task.completedPomodoros, 0);
+    // Calculate statistics from actual completed Timer sessions, not manually-tracked task counters
+    const pomodoroSessions = sessionsData.filter((s) => s.type === "pomodoro");
+    const completedPomodoros = pomodoroSessions.length;
     const completedTasks = tasksData.filter((task) => task.completed).length;
-    const totalFocusTime = completedPomodoros * 25; // Each pomodoro is 25 minutes
+    const totalFocusTime = pomodoroSessions.reduce((sum, s) => sum + (s.duration || 0), 0);
     const streak = calculateStreak(sessionsData);
     const totalSessions = sessionsData.length;
-    const avgPomodorsPerSession = totalSessions > 0 ? (completedPomodoros / totalSessions).toFixed(2) : 0;
+    const avgPomodorsPerSession = completedPomodoros > 0 ? (totalFocusTime / completedPomodoros).toFixed(1) : 0;
 
     setStats({
       completedPomodoros,
@@ -56,14 +57,16 @@ const Statistics = () => {
     let currentDate = new Date(today);
 
     const sessionsByDate = {};
-    sessions.forEach((session) => {
-      const sessionDate = new Date(session.completedAt);
-      sessionDate.setHours(0, 0, 0, 0);
-      const dateKey = sessionDate.toISOString().split("T")[0];
-      if (!sessionsByDate[dateKey]) {
-        sessionsByDate[dateKey] = true;
-      }
-    });
+    sessions
+      .filter((session) => session.type === "pomodoro")
+      .forEach((session) => {
+        const sessionDate = new Date(session.completedAt);
+        sessionDate.setHours(0, 0, 0, 0);
+        const dateKey = sessionDate.toISOString().split("T")[0];
+        if (!sessionsByDate[dateKey]) {
+          sessionsByDate[dateKey] = true;
+        }
+      });
 
     while (sessionsByDate[currentDate.toISOString().split("T")[0]]) {
       streak++;
@@ -80,8 +83,8 @@ const Statistics = () => {
       date.setDate(date.getDate() - i);
       const dateKey = date.toISOString().split("T")[0];
       const dayPomodoros = sessions
-        .filter((s) => s.completedAt.startsWith(dateKey))
-        .reduce((sum, s) => sum + (s.pomodoros || 1), 0);
+        .filter((s) => s.type === "pomodoro" && s.completedAt.startsWith(dateKey))
+        .length;
 
       last7Days.push({
         date: date.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
@@ -188,7 +191,7 @@ const Statistics = () => {
           <Card sx={{ backgroundColor: "rgba(0, 150, 136, 0.1)", border: "2px solid #009688" }}>
             <CardContent>
               <Typography color="textSecondary" gutterBottom>
-                Avg Pomodoros/Session
+                Avg Minutes/Pomodoro
               </Typography>
               <Typography variant="h5" sx={{ color: "#009688", fontWeight: "bold" }}>
                 {stats.avgPomodorsPerSession}

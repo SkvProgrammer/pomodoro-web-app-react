@@ -22,33 +22,32 @@ const Goals = () => {
   }, []);
 
   const calculateProgress = () => {
-    const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    const sessions = JSON.parse(localStorage.getItem("sessions")) || [];
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    // Calculate today's focus time
-    let dailyPomodoros = 0;
-    let weeklyPomodoros = 0;
+    // Calculate today's and this week's actual focus time from completed pomodoro sessions
+    let dailyMinutes = 0;
+    let weeklyMinutes = 0;
 
-    tasks.forEach((task) => {
-      const taskDate = new Date(task.dateCompleted || task.dateAdded);
-      taskDate.setHours(0, 0, 0, 0);
+    sessions
+      .filter((session) => session.type === "pomodoro")
+      .forEach((session) => {
+        const sessionDate = new Date(session.completedAt);
+        sessionDate.setHours(0, 0, 0, 0);
 
-      // Count completed pomodoros this week
-      const daysAgo = Math.floor((today - taskDate) / (1000 * 60 * 60 * 24));
-      if (daysAgo >= 0 && daysAgo < 7) {
-        weeklyPomodoros += task.completedPomodoros;
-
-        // Count today's pomodoros
-        if (daysAgo === 0) {
-          dailyPomodoros += task.completedPomodoros;
+        const daysAgo = Math.floor((today - sessionDate) / (1000 * 60 * 60 * 24));
+        if (daysAgo >= 0 && daysAgo < 7) {
+          weeklyMinutes += session.duration || 0;
+          if (daysAgo === 0) {
+            dailyMinutes += session.duration || 0;
+          }
         }
-      }
-    });
+      });
 
     setCurrentProgress({
-      daily: dailyPomodoros * 25, // Convert to minutes
-      weekly: weeklyPomodoros * 25,
+      daily: dailyMinutes,
+      weekly: weeklyMinutes,
     });
   };
 

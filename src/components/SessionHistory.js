@@ -106,7 +106,10 @@ const SessionHistory = () => {
               >
                 <ListItemText
                   primary={`${session.type} - ${new Date(session.completedAt).toLocaleString()}`}
-                  secondary={`Duration: ${session.duration} minutes | Pomodoros: ${session.pomodoros || 1}`}
+                  secondary={
+                    `Duration: ${session.duration} minutes` +
+                    (session.taskText ? ` | Task: ${session.taskText}` : "")
+                  }
                   onClick={() => handleOpenDialog(session)}
                   sx={{ cursor: "pointer" }}
                 />
@@ -143,9 +146,11 @@ const SessionHistory = () => {
               <Typography>
                 <strong>Duration:</strong> {selectedSession.duration} minutes
               </Typography>
-              <Typography>
-                <strong>Pomodoros Completed:</strong> {selectedSession.pomodoros || 1}
-              </Typography>
+              {selectedSession.taskText && (
+                <Typography>
+                  <strong>Task:</strong> {selectedSession.taskText}
+                </Typography>
+              )}
               <Typography>
                 <strong>Status:</strong> Completed
               </Typography>

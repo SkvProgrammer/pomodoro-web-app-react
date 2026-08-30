@@ -1,10 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { Button, Container, Typography, Box, List, ListItem, ListItemText, IconButton, TextField, Select, MenuItem, FormControl, InputLabel, Chip } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { TaskAlt, CheckCircle, Flag } from "@mui/icons-material";
+import { TaskAlt, CheckCircle, Flag, CenterFocusStrong } from "@mui/icons-material";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import quotes from "../data/quotes";
+
+const loadActiveTaskId = () => {
+  try {
+    return JSON.parse(localStorage.getItem("activeTaskId")) ?? null;
+  } catch {
+    return null;
+  }
+};
 
 const TaskManager = () => {
   const [tasks, setTasks] = useState(() => {
@@ -17,6 +25,28 @@ const TaskManager = () => {
   const [estimatedPomodoros, setEstimatedPomodoros] = useState(1);
   const [filterCategory, setFilterCategory] = useState("all");
   const [sortBy, setSortBy] = useState("date");
+  const [activeTaskId, setActiveTaskId] = useState(loadActiveTaskId);
+
+  // Stay in sync with the Timer, which also reads/writes "tasks" and "activeTaskId".
+  useEffect(() => {
+    const sync = () => {
+      setTasks(JSON.parse(localStorage.getItem("tasks")) || []);
+      setActiveTaskId(loadActiveTaskId());
+    };
+    window.addEventListener("tasks-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("tasks-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const setAsFocusTask = (id) => {
+    const newVal = activeTaskId === id ? null : id;
+    setActiveTaskId(newVal);
+    localStorage.setItem("activeTaskId", JSON.stringify(newVal));
+    window.dispatchEvent(new Event("tasks-updated"));
+  };
 
   // Display a random quote using toast
   // const showRandomQuote = () => {
@@ -49,6 +79,7 @@ const TaskManager = () => {
       const updatedTasks = [...tasks, newTaskObj];
       setTasks(updatedTasks);
       localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+      window.dispatchEvent(new Event("tasks-updated"));
       setTask("");
       setPriority("medium");
       setCategory("work");
@@ -61,6 +92,11 @@ const TaskManager = () => {
     const updatedTasks = tasks.filter((t) => t.id !== id);
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+    if (activeTaskId === id) {
+      setActiveTaskId(null);
+      localStorage.setItem("activeTaskId", JSON.stringify(null));
+    }
+    window.dispatchEvent(new Event("tasks-updated"));
   };
 
   // Toggle task completion
@@ -72,6 +108,7 @@ const TaskManager = () => {
     );
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+    window.dispatchEvent(new Event("tasks-updated"));
   };
 
   // Mark pomodoro as completed for a task
@@ -83,6 +120,7 @@ const TaskManager = () => {
     );
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+    window.dispatchEvent(new Event("tasks-updated"));
   };
 
   // Filter and sort tasks
@@ -251,7 +289,11 @@ const TaskManager = () => {
               padding: "12px",
               border: `2px solid ${getPriorityColor(t.priority)}`,
               borderRadius: "8px",
-              backgroundColor: t.completed ? "rgba(100, 150, 100, 0.1)" : "transparent",
+              backgroundColor: t.completed
+                ? "rgba(100, 150, 100, 0.1)"
+                : activeTaskId === t.id
+                ? "rgba(255, 64, 129, 0.08)"
+                : "transparent",
               transition: "all 0.3s ease",
               "&:hover": {
                 boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
@@ -291,6 +333,15 @@ const TaskManager = () => {
             </Box>
 
             <Box display="flex" gap={1}>
+              {!t.completed && (
+                <IconButton
+                  size="small"
+                  title="Focus this task in the Timer"
+                  onClick={() => setAsFocusTask(t.id)}
+                >
+                  <CenterFocusStrong sx={{ color: activeTaskId === t.id ? "#FF4081" : "#ccc" }} />
+                </IconButton>
+              )}
               <IconButton size="small" onClick={() => toggleTaskCompletion(t.id)}>
                 <CheckCircle sx={{ color: t.completed ? "#66BB6A" : "#ccc" }} />
               </IconButton>
