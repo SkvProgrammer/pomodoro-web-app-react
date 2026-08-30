@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Container } from 'react-bootstrap';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -7,12 +7,22 @@ import quotes from '../data/quotes';
 const Footer = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [, setCurrentQuote] = useState('');
-  
+  const isSpeakingRef = useRef(isSpeaking);
+
+  useEffect(() => {
+    isSpeakingRef.current = isSpeaking;
+  }, [isSpeaking]);
+
   const isSpeechSupported = () => {
     return 'speechSynthesis' in window;
   };
 
-  const readQuoteAloud = (quote) => {
+  const stopSpeaking = useCallback(() => {
+    window.speechSynthesis.cancel();
+    setIsSpeaking(false);
+  }, []);
+
+  const readQuoteAloud = useCallback((quote) => {
     if (!isSpeechSupported()) {
       toast.error("Text-to-speech is not supported in your browser");
       return;
@@ -72,7 +82,7 @@ utterance.voice = indianFemaleVoice;
       // toast.error("Failed to initialize text-to-speech");
       setIsSpeaking(false);
     }
-  };
+  }, [stopSpeaking]);
 
   // Use effect to initialize voices
   useEffect(() => {
@@ -94,11 +104,6 @@ utterance.voice = indianFemaleVoice;
     };
   }, []);
 
-  const stopSpeaking = () => {
-    window.speechSynthesis.cancel();
-    setIsSpeaking(false);
-  };
-
   useEffect(() => {
     const showRandomQuote = () => {
       const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
@@ -110,7 +115,7 @@ utterance.voice = indianFemaleVoice;
           <button
             onClick={(e) => {
               e.stopPropagation();
-              if (isSpeaking) {
+              if (isSpeakingRef.current) {
                 stopSpeaking();
               } else {
                 readQuoteAloud(randomQuote);
@@ -123,7 +128,7 @@ utterance.voice = indianFemaleVoice;
               cursor: 'pointer'
             }}
           >
-            {isSpeaking ? '🔇' : '🔊'}
+            {isSpeakingRef.current ? '🔇' : '🔊'}
           </button>
         </div>,
         {
@@ -155,7 +160,7 @@ utterance.voice = indianFemaleVoice;
       clearInterval(intervalId);
       stopSpeaking();
     };
-  }, [isSpeaking]);
+  }, [stopSpeaking, readQuoteAloud]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -169,7 +174,7 @@ utterance.voice = indianFemaleVoice;
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, []);
+  }, [stopSpeaking]);
 
   return (
     <footer className="mt-5 py-3 border-top">
