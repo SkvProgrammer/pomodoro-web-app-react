@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Container, Typography, Box, Card, CardContent, Button, Dialog, DialogTitle, DialogContent, DialogActions, List, ListItem, ListItemText } from "@mui/material";
 import SelfImprovementIcon from "@mui/icons-material/SelfImprovement";
 

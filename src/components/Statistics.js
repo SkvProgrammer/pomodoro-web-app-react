@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from "react";
-import { Container, Typography, Box, Card, CardContent, Grid, LinearProgress, Chip } from "@mui/material";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar } from "recharts";
+import { useState, useEffect } from "react";
+import { Container, Typography, Box, Card, CardContent, Grid, LinearProgress } from "@mui/material";
+import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 import "../styles/Statistics.css";
 
 const Statistics = () => {
   const [tasks, setTasks] = useState([]);
-  const [sessions, setSessions] = useState([]);
+  const [, setSessions] = useState([]);
   const [stats, setStats] = useState({
     completedPomodoros: 0,
     totalFocusTime: 0,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Container } from 'react-bootstrap';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -6,7 +6,7 @@ import quotes from '../data/quotes';
 
 const Footer = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [currentQuote, setCurrentQuote] = useState('');
+  const [, setCurrentQuote] = useState('');
   
   const isSpeechSupported = () => {
     return 'speechSynthesis' in window;
@@ -178,7 +178,7 @@ utterance.voice = indianFemaleVoice;
         <p className="small">
           Built with ❤️ by{" "}
           <a
-            href="#"
+            href="https://satyamkumarverman.xyz"
             target="_blank"
             rel="noopener noreferrer"
           >

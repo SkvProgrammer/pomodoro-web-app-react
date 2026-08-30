@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { Button, Container, Typography, Box, List, ListItem, ListItemText, IconButton, TextField, Select, MenuItem, FormControl, InputLabel, Chip } from "@mui/material";
+import { useState, useEffect } from "react";
+import { Button, Container, Typography, Box, List, ListItem, IconButton, TextField, Select, MenuItem, FormControl, InputLabel, Chip } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { TaskAlt, CheckCircle, Flag, CenterFocusStrong } from "@mui/icons-material";
-import { toast, ToastContainer } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import quotes from "../data/quotes";
+// import quotes from "../data/quotes";
 
 const loadActiveTaskId = () => {
   try {
