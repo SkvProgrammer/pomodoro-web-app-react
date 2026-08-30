@@ -99,63 +99,63 @@ utterance.voice = indianFemaleVoice;
     setIsSpeaking(false);
   };
 
-  const showRandomQuote = () => {
-    const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
-    setCurrentQuote(randomQuote);
-    
-    toast.info(
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span>{randomQuote}</span>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            if (isSpeaking) {
-              stopSpeaking();
-            } else {
-              readQuoteAloud(randomQuote);
-            }
-          }}
-          style={{ 
-            marginLeft: '10px',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer'
-          }}
-        >
-          {isSpeaking ? '🔇' : '🔊'}
-        </button>
-      </div>,
-      {
-        position: "bottom-right",
-        autoClose: 8000,
-        closeButton: true,
-        icon: false,
-        pauseOnHover: false,
-        pauseOnFocusLoss: false,
-        draggable: false,
-        onOpen: () => {
-          stopSpeaking();
-          setTimeout(() => {
-            readQuoteAloud(randomQuote);
-          }, 100);
-        }
-      }
-    );
-  };
-
   useEffect(() => {
+    const showRandomQuote = () => {
+      const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+      setCurrentQuote(randomQuote);
+
+      toast.info(
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span>{randomQuote}</span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isSpeaking) {
+                stopSpeaking();
+              } else {
+                readQuoteAloud(randomQuote);
+              }
+            }}
+            style={{
+              marginLeft: '10px',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            {isSpeaking ? '🔇' : '🔊'}
+          </button>
+        </div>,
+        {
+          position: "bottom-right",
+          autoClose: 8000,
+          closeButton: true,
+          icon: false,
+          pauseOnHover: false,
+          pauseOnFocusLoss: false,
+          draggable: false,
+          onOpen: () => {
+            stopSpeaking();
+            setTimeout(() => {
+              readQuoteAloud(randomQuote);
+            }, 100);
+          }
+        }
+      );
+    };
+
     const initialTimeout = setTimeout(() => {
       showRandomQuote();
     }, 1000);
 
     const intervalId = setInterval(showRandomQuote, 5 * 60 * 1000);
-    
+
     return () => {
       clearTimeout(initialTimeout);
       clearInterval(intervalId);
       stopSpeaking();
     };
-  }, [showRandomQuote,isSpeaking]);
+  }, [isSpeaking]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
